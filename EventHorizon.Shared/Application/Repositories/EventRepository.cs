@@ -7,10 +7,7 @@ public class EventRepository : IEventRepository
 {
     private readonly IApplicationDbContext _context;
 
-    public EventRepository(IApplicationDbContext context)
-    {
-        _context = context;
-    }
+    public EventRepository(IApplicationDbContext context) => _context = context;
 
 
     public async Task AddAsync(Event @event)

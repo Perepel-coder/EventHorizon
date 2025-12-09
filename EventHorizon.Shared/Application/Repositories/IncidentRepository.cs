@@ -9,10 +9,7 @@ public class IncidentRepository : IIncidentRepository
 {
     private readonly IApplicationDbContext _context;
 
-    public IncidentRepository(IApplicationDbContext context)
-    {
-        _context = context;
-    }
+    public IncidentRepository(IApplicationDbContext context) => _context = context;
 
     public async Task<Incident?> GetByIdAsync(Guid id)
     {

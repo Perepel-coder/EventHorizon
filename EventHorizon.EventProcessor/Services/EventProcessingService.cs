@@ -1,5 +1,6 @@
 ﻿using EventHorizon.EventProcessor.Models;
 using EventHorizon.Shared.Application.Interfaces;
+using EventHorizon.Shared.Application.Repositories;
 using EventHorizon.Shared.Models;
 using System.Collections.Concurrent;
 
@@ -14,15 +15,15 @@ public class EventProcessingService : BackgroundService, IEventProcessingService
     private readonly IServiceScope _serviceScope;
 
     public EventProcessingService(
-        IIncidentRepository incidentRepository, 
-        IEventRepository eventRepository, 
         ILogger<EventProcessingService> logger,
         IServiceScope serviceScope)
     {
-        _incidentRepository = incidentRepository;
-        _logger = logger;
-        _eventRepository = eventRepository;
+
         _serviceScope = serviceScope;
+
+        _incidentRepository = _serviceScope.ServiceProvider.GetService<IIncidentRepository>();
+        _logger = logger;
+        _eventRepository = _serviceScope.ServiceProvider.GetService<IEventRepository>();
     }
 
     /// <summary>
@@ -37,7 +38,7 @@ public class EventProcessingService : BackgroundService, IEventProcessingService
         List<Incident>? incidents;
         List<PendingEvent> completedPendingEvents = new();
 
-        await _eventRepository.AddAsync(incomingEvent);
+        await _eventRepository.AddAndSaveAsync(incomingEvent);
 
         foreach (var pending in _pendingEvents.Values)
         {
@@ -65,7 +66,7 @@ public class EventProcessingService : BackgroundService, IEventProcessingService
         {
             foreach (var incident in incidentsToSave)
             {
-                await _incidentRepository.AddAsync(incident);
+                await _incidentRepository.AddAndSaveAsync(incident);
 
                 foreach (var ev in incident.Events)
                 {
@@ -202,9 +203,7 @@ public class EventProcessingService : BackgroundService, IEventProcessingService
                         Event? originalEvent = await _eventRepository.GetByIdAsync(expiredEvent.Id);
 
                         if (originalEvent != null)
-                        {
-                            await _incidentRepository.AddAsync(new(type: IncidentType.Type1, events: new() { originalEvent }));
-                        }
+                            await _incidentRepository.AddAndSaveAsync(new(type: IncidentType.Type1, events: new() { originalEvent }));
                     }
                 }
 

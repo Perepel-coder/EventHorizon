@@ -10,11 +10,13 @@ public class EventRepository : IEventRepository
     public EventRepository(IApplicationDbContext context) => _context = context;
 
 
-    public async Task AddAsync(Event @event)
+    public async Task AddAndSaveAsync(Event @event)
     {
         await _context.Events.AddAsync(@event);
         await _context.SaveChangesAsync();
     }
+
+    public async Task AddAsync(Event @event) => await _context.Events.AddAsync(@event);
 
     public async Task<Event?> GetByIdAsync(Guid id) => await _context.Events.FindAsync(id);
 

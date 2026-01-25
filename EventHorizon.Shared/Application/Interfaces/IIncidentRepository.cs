@@ -6,6 +6,7 @@ namespace EventHorizon.Shared.Application.Interfaces;
 public interface IIncidentRepository
 {
     Task<Incident?> GetByIdAsync(Guid id);
+    Task AddAndSaveAsync(Incident incident);
     Task AddAsync(Incident incident);
     Task<PaginatedResult<Incident>> GetPaginatedAsync(IncidentsQueryRequest request);
     Task<List<IncidentTypeStats>> GetStatisticsAsync();

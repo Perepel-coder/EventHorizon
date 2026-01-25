@@ -32,6 +32,6 @@ public class EventProcessingServiceFactory : IEventProcessingServiceFactory
         var eventRepository = scope.ServiceProvider.GetRequiredService<IEventRepository>();
         var incidentRepository = scope.ServiceProvider.GetRequiredService<IIncidentRepository>();
 
-        return new EventProcessingService(incidentRepository, eventRepository, logger, scope);
+        return new EventProcessingService(logger, scope);
     }
 }

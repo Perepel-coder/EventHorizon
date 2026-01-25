@@ -18,11 +18,13 @@ public class IncidentRepository : IIncidentRepository
             .FirstOrDefaultAsync(i => i.Id == id);
     }
 
-    public async Task AddAsync(Incident incident)
+    public async Task AddAndSaveAsync(Incident incident)
     {
         await _context.Incidents.AddAsync(incident);
         await _context.SaveChangesAsync();
     }
+
+    public async Task AddAsync(Incident incident) => await _context.Incidents.AddAsync(incident);
 
     public async Task<PaginatedResult<Incident>> GetPaginatedAsync(IncidentsQueryRequest request)
     {
